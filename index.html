@@ -25,7 +25,6 @@ button{background:#d5ad5d;color:#111;border:0;border-radius:8px;padding:12px 18p
 </style>
 </head>
 <body>
-
 <div id="premin-login">
 <div class="login-box">
 <h2>PREMIN PANEL</h2>
@@ -53,8 +52,105 @@ button{background:#d5ad5d;color:#111;border:0;border-radius:8px;padding:12px 18p
 <p id="premin-message"></p>
 </div>
 </div>
-
 <div id="dashboard-content">
 <header><div><h1>PREMIN PANEL</h1><small>لوحة الإدارة الرئيسية</small></div><button onclick="logoutAdmin()">تسجيل الخروج</button></header>
 <nav><a href="#">الرئيسية</a><a href="#">العملاء</a><a href="#">المحفظة</a><a href="#">المعاملات</a><a href="#">التطبيقات</a></nav>
-<main><h2>أهلا فيك يا مدير 🔥</h2><p
+<main><h2>أهلا فيك يا مدير 🔥</h2><p>تم الدخول بنجاح</p></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const ADMIN_EMAIL = "ahmad05050762886@gmail.com";
+const preminDB = window.supabase.createClient(
+  "https://hszskaayxbeozhggluuf.supabase.co",
+  "sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V"
+);
+const loginScreen = document.getElementById("premin-login");
+const dashboard = document.getElementById("dashboard-content");
+const message = document.getElementById("premin-message");
+const loginView = document.getElementById("login-view");
+const resetView = document.getElementById("reset-view");
+const updateView = document.getElementById("update-view");
+function showView(v){
+  loginView.style.display="none"; resetView.style.display="none"; updateView.style.display="none";
+  message.textContent="";
+  if(v==="login") loginView.style.display="block";
+  if(v==="reset") resetView.style.display="block";
+  if(v==="update") updateView.style.display="block";
+}
+function lock(){ dashboard.style.display="none"; loginScreen.style.display="flex"; }
+function openDash(){ dashboard.style.display="block"; loginScreen.style.display="none"; }
+function checkAdmin(session){
+  lock();
+  if(!session){ showView("login"); return; }
+  if(session.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+    message.textContent="انت مو مدير";
+    preminDB.auth.signOut();
+    showView("login");
+    return;
+  }
+  openDash();
+}
+document.getElementById("login-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  message.textContent="جارٍ التحقق...";
+  const {data,error} = await preminDB.auth.signInWithPassword({
+    email: document.getElementById("premin-email").value.trim(),
+    password: document.getElementById("premin-password").value
+  });
+  if(error){ message.textContent="خطأ في البريد أو كلمة المرور"; return; }
+  checkAdmin(data.session);
+});
+document.getElementById("forgot-button").onclick=()=>{ showView("reset"); };
+document.getElementById("back-login").onclick=()=>showView("login");
+document.getElementById("send-reset").onclick=async()=>{
+  const email=document.getElementById("reset-email").value.trim();
+  if(!email){ message.textContent="أدخل البريد"; return; }
+  const {error}=await preminDB.auth.resetPasswordForEmail(email,{ redirectTo: window.location.origin + window.location.pathname });
+  if(error){ message.textContent=error.message; return; }
+  message.style.color="#72d69a"; message.textContent="تم إرسال الرابط، افحص Gmail وافتحو بنفس المتصفح";
+};
+document.getElementById("save-password").onclick=async()=>{
+  const p=document.getElementById("new-password").value;
+  const c=document.getElementById("confirm-password").value;
+  if(p.length<6){ message.textContent="كلمة المرور 6 أحرف على الأقل"; return; }
+  if(p!==c){ message.textContent="كلمتا المرور غير متطابقتين"; return; }
+  const {error}=await preminDB.auth.updateUser({password:p});
+  if(error){ message.textContent=error.message; return; }
+  message.style.color="#72d69a"; message.textContent="تم تغيير كلمة المرور";
+  await preminDB.auth.signOut();
+  showView("login");
+};
+preminDB.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){ lock(); showView("update"); }
+  if(event==="SIGNED_IN" && window.location.hash.includes("type=recovery")){ lock(); showView("update"); }
+});
+async function logoutAdmin(){ await preminDB.auth.signOut(); lock(); showView("login"); }
+(async()=>{
+  lock();
+  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace("#","?"));
+  const code = params.get("code");
+  const type = params.get("type") || hashParams.get("type");
+  const token_hash = params.get("token_hash") || hashParams.get("token_hash");
+  if(type==="recovery" || token_hash || code || window.location.hash.includes("access_token")){
+    if(token_hash){
+      const {error} = await preminDB.auth.verifyOtp({ token_hash, type: "recovery" });
+      if(!error){ showView("update"); return; }
+    }
+    if(code){
+      const {error} = await preminDB.auth.exchangeCodeForSession(code);
+      if(!error){ showView("update"); return; }
+    }
+    // اذا الرابط فيه توكن بالهاش، Supabase بيعالجو لحالو، استنى شوي واعرض تحديث
+    setTimeout(async()=>{
+      const {data} = await preminDB.auth.getSession();
+      if(data.session){ showView("update"); } else { showView("login"); }
+    }, 800);
+    return;
+  }
+  const {data}=await preminDB.auth.getSession();
+  checkAdmin(data.session);
+})();
+</script>
+</body>
+</html>
