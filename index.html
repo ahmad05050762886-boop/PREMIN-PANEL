@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PREMIN PANEL</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0c0d10;color:#f4f0e7;font-family:Arial}
@@ -21,24 +20,10 @@ button{background:#d5ad5d;color:#111;border:0;border-radius:8px;padding:12px 18p
 table{width:100%;text-align:right;border-collapse:collapse}
 td,th{padding:14px;border-bottom:1px solid #333}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}}
-
-#premin-login{
-position:fixed;inset:0;z-index:99999;
-background:#0c0d10;color:#f4f0e7;
-display:flex;align-items:center;justify-content:center;
-padding:20px;
-}
-.login-box{
-width:100%;max-width:390px;padding:30px;
-background:#17191e;border:1px solid #b89445;
-border-radius:16px;text-align:center;
-}
+#premin-login{position:fixed;inset:0;z-index:99999;background:#0c0d10;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:390px;padding:30px;background:#17191e;border:1px solid #b89445;border-radius:16px;text-align:center}
 .login-box h2{color:#d6b15d}
-.login-box input{
-width:100%;padding:14px;margin:9px 0;
-border-radius:8px;background:#0c0d10;
-color:white;border:1px solid #555;font-size:15px;
-}
+.login-box input{width:100%;padding:14px;margin:9px 0;border-radius:8px;background:#0c0d10;color:white;border:1px solid #555;font-size:15px}
 .login-box button{width:100%;margin:9px 0;padding:14px}
 .link-button{background:transparent;color:#d6b15d;text-decoration:underline}
 #premin-message{font-size:14px;color:#ff7777;line-height:1.6}
@@ -46,12 +31,10 @@ color:white;border:1px solid #555;font-size:15px;
 #dashboard-content{display:none}
 </style>
 </head>
-
 <body>
 
 <div id="premin-login">
 <div class="login-box">
-
 <h2>PREMIN PANEL</h2>
 
 <div id="login-view">
@@ -74,6 +57,7 @@ color:white;border:1px solid #555;font-size:15px;
 <div id="update-view">
 <p>تعيين كلمة مرور جديدة</p>
 <input id="new-password" type="password" placeholder="كلمة المرور الجديدة">
+<input id="confirm-password" type="password" placeholder="تأكيد كلمة المرور">
 <button type="button" id="save-password">حفظ كلمة المرور</button>
 </div>
 
@@ -82,7 +66,6 @@ color:white;border:1px solid #555;font-size:15px;
 </div>
 
 <div id="dashboard-content">
-
 <header>
 <div>
 <h1>PREMIN PANEL</h1>
@@ -103,7 +86,6 @@ color:white;border:1px solid #555;font-size:15px;
 </nav>
 
 <main>
-
 <section id="dashboard">
 <h2>لوحة التحكم</h2>
 <div class="stats">
@@ -118,9 +100,7 @@ color:white;border:1px solid #555;font-size:15px;
 <h2>إدارة العملاء</h2>
 <button onclick="addClient()">+ إضافة عميل</button>
 <table>
-<thead>
-<tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الرصيد</th></tr>
-</thead>
+<thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الرصيد</th></tr></thead>
 <tbody id="rows">
 <tr><td>أحمد محمد</td><td>ahmad@example.com</td><td>$1,250</td></tr>
 <tr><td>محمد علي</td><td>mohammad@example.com</td><td>$850</td></tr>
@@ -129,36 +109,29 @@ color:white;border:1px solid #555;font-size:15px;
 </table>
 </section>
 
-<section class="panel" id="wallet">
-<h2>المحفظة</h2>
-<p>USD / TRY</p>
-</section>
-
-<section class="panel" id="transactions">
-<h2>المعاملات المالية</h2>
-</section>
-
-<section class="panel" id="apps">
-<h2>تطبيقات الدردشة</h2>
-<p>إدارة العملات والألماس</p>
-</section>
-
+<section class="panel" id="wallet"><h2>المحفظة</h2><p>USD / TRY</p></section>
+<section class="panel" id="transactions"><h2>المعاملات المالية</h2></section>
+<section class="panel" id="apps"><h2>تطبيقات الدردشة</h2><p>إدارة العملات والألماس</p></section>
 </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const PREMIN_URL="https://hszskaayxbeozhggluuf.supabase.co";
-
 const PREMIN_KEY="sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V";
 
-const preminDB=window.supabase.createClient(PREMIN_URL,PREMIN_KEY);
+const preminDB=window.supabase.createClient(PREMIN_URL,PREMIN_KEY,{
+auth:{
+autoRefreshToken:true,
+persistSession:true,
+detectSessionInUrl:true,
+flowType:"pkce"
+}
+});
 
 const loginScreen=document.getElementById("premin-login");
 const dashboard=document.getElementById("dashboard-content");
 const message=document.getElementById("premin-message");
-
 const loginView=document.getElementById("login-view");
 const resetView=document.getElementById("reset-view");
 const updateView=document.getElementById("update-view");
@@ -169,7 +142,6 @@ resetView.style.display="none";
 updateView.style.display="none";
 message.textContent="";
 message.style.color="#ff7777";
-
 if(view==="login")loginView.style.display="block";
 if(view==="reset")resetView.style.display="block";
 if(view==="update")updateView.style.display="block";
@@ -182,17 +154,13 @@ loginScreen.style.display="flex";
 
 async function checkPreminAdmin(session){
 lockDashboard();
-
-if(!session){
-showView("login");
-return;
-}
+if(!session){showView("login");return;}
 
 message.textContent="جارٍ التحقق من صلاحية المدير...";
 
 const {data,error}=await preminDB.rpc("is_premin_admin");
 
-if(error || data!==true){
+if(error||data!==true){
 await preminDB.auth.signOut();
 lockDashboard();
 showView("login");
@@ -204,9 +172,8 @@ dashboard.style.display="block";
 loginScreen.style.display="none";
 }
 
-document.getElementById("login-form").addEventListener("submit",async function(e){
+document.getElementById("login-form").addEventListener("submit",async e=>{
 e.preventDefault();
-
 message.textContent="جارٍ التحقق...";
 
 const {data,error}=await preminDB.auth.signInWithPassword({
@@ -218,28 +185,20 @@ if(error){
 message.textContent="خطأ في البريد أو كلمة المرور";
 return;
 }
-
 await checkPreminAdmin(data.session);
 });
 
-document.getElementById("forgot-button").addEventListener("click",function(){
+document.getElementById("forgot-button").onclick=()=>{
 document.getElementById("reset-email").value=
 document.getElementById("premin-email").value;
 showView("reset");
-});
+};
 
-document.getElementById("back-login").addEventListener("click",function(){
-showView("login");
-});
+document.getElementById("back-login").onclick=()=>showView("login");
 
-document.getElementById("send-reset").addEventListener("click",async function(){
-
+document.getElementById("send-reset").onclick=async()=>{
 const email=document.getElementById("reset-email").value.trim();
-
-if(!email){
-message.textContent="أدخل البريد الإلكتروني أولاً";
-return;
-}
+if(!email){message.textContent="أدخل البريد الإلكتروني";return;}
 
 message.textContent="جارٍ إرسال الرابط...";
 
@@ -247,21 +206,22 @@ const {error}=await preminDB.auth.resetPasswordForEmail(email,{
 redirectTo:window.location.origin+window.location.pathname
 });
 
-if(error){
-message.textContent=error.message;
-return;
-}
+if(error){message.textContent=error.message;return;}
 
 message.style.color="#72d69a";
-message.textContent="تم إرسال رابط الاستعادة. افحص بريدك الإلكتروني.";
-});
+message.textContent="تم إرسال الرابط. افحص Gmail.";
+};
 
-document.getElementById("save-password").addEventListener("click",async function(){
-
+document.getElementById("save-password").onclick=async()=>{
 const password=document.getElementById("new-password").value;
+const confirm=document.getElementById("confirm-password").value;
 
 if(password.length<6){
 message.textContent="كلمة المرور يجب أن تكون 6 أحرف على الأقل";
+return;
+}
+if(password!==confirm){
+message.textContent="كلمتا المرور غير متطابقتين";
 return;
 }
 
@@ -278,16 +238,17 @@ message.style.color="#72d69a";
 message.textContent="تم تغيير كلمة المرور بنجاح";
 
 await preminDB.auth.signOut();
+history.replaceState(null,"",window.location.pathname);
+document.getElementById("new-password").value="";
+document.getElementById("confirm-password").value="";
 showView("login");
-});
+};
 
 preminDB.auth.onAuthStateChange((event,session)=>{
-
 if(event==="PASSWORD_RECOVERY"){
 lockDashboard();
 showView("update");
 }
-
 if(event==="SIGNED_OUT"){
 lockDashboard();
 showView("login");
@@ -299,13 +260,11 @@ await preminDB.auth.signOut();
 }
 
 let turkish=false;
-
 function toggleLang(){
 turkish=!turkish;
 document.documentElement.lang=turkish?"tr":"ar";
 document.documentElement.dir=turkish?"ltr":"rtl";
 document.getElementById("language").textContent=turkish?"العربية":"Türkçe";
-
 document.querySelectorAll("[data-ar]").forEach(e=>{
 e.textContent=turkish?e.dataset.tr:e.dataset.ar;
 });
@@ -316,20 +275,22 @@ let name=prompt("اسم العميل");
 if(!name)return;
 let email=prompt("البريد الإلكتروني")||"—";
 let row=document.createElement("tr");
-
 [name,email,"$0"].forEach(v=>{
 let td=document.createElement("td");
 td.textContent=v;
 row.appendChild(td);
 });
-
 document.getElementById("rows").appendChild(row);
 document.getElementById("count").textContent=
 Number(document.getElementById("count").textContent)+1;
 }
 
-(async function(){
+(async()=>{
 lockDashboard();
+
+const recoveryLink=
+new URLSearchParams(window.location.search).has("code") ||
+window.location.hash.includes("type=recovery");
 
 const {data,error}=await preminDB.auth.getSession();
 
@@ -339,9 +300,13 @@ message.textContent="تعذر الاتصال بـ Supabase";
 return;
 }
 
+if(recoveryLink && data.session){
+showView("update");
+return;
+}
+
 await checkPreminAdmin(data.session);
 })();
 </script>
-
 </body>
 </html>
