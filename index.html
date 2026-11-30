@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0c0d10;color:#f4f0e7;font-family:Arial}
-header{padding:25px;display:flex;justify-content:space-between;align-items:center}
+header{padding:25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 h1{color:#e5bd68}
 nav{background:#15171c;padding:18px;display:flex;gap:20px;flex-wrap:wrap}
 nav a{color:#e5bd68;text-decoration:none}
@@ -26,7 +26,7 @@ td,th{padding:14px;border-bottom:1px solid #333}
 position:fixed;inset:0;z-index:99999;
 background:#0c0d10;color:#f4f0e7;
 display:flex;align-items:center;justify-content:center;
-padding:20px;font-family:Arial;
+padding:20px;
 }
 .login-box{
 width:100%;max-width:390px;padding:30px;
@@ -40,19 +40,15 @@ border-radius:8px;background:#0c0d10;
 color:white;border:1px solid #555;font-size:15px;
 }
 .login-box button{width:100%;margin:9px 0;padding:14px}
-.login-box .link-button{
-background:transparent;color:#d6b15d;
-border:0;text-decoration:underline;
-}
+.link-button{background:transparent;color:#d6b15d;text-decoration:underline}
 #premin-message{font-size:14px;color:#ff7777;line-height:1.6}
 #reset-view,#update-view{display:none}
-#dashboard-content{display:block}
+#dashboard-content{display:none}
 </style>
 </head>
 
 <body>
 
-<!-- تسجيل الدخول واستعادة كلمة المرور -->
 <div id="premin-login">
 <div class="login-box">
 
@@ -60,54 +56,31 @@ border:0;text-decoration:underline;
 
 <div id="login-view">
 <p>تسجيل دخول المدير</p>
-
 <form id="login-form">
-<input id="premin-email" type="email"
-placeholder="البريد الإلكتروني" required>
-
-<input id="premin-password" type="password"
-placeholder="كلمة المرور" required>
-
+<input id="premin-email" type="email" placeholder="البريد الإلكتروني" required>
+<input id="premin-password" type="password" placeholder="كلمة المرور" required>
 <button type="submit">تسجيل الدخول</button>
 </form>
-
-<button type="button" class="link-button" id="forgot-button">
-نسيت كلمة المرور؟
-</button>
+<button type="button" class="link-button" id="forgot-button">نسيت كلمة المرور؟</button>
 </div>
 
 <div id="reset-view">
 <p>استعادة كلمة المرور</p>
-
-<input id="reset-email" type="email"
-placeholder="البريد الإلكتروني" required>
-
-<button type="button" id="send-reset">
-إرسال رابط الاستعادة
-</button>
-
-<button type="button" class="link-button" id="back-login">
-العودة لتسجيل الدخول
-</button>
+<input id="reset-email" type="email" placeholder="البريد الإلكتروني">
+<button type="button" id="send-reset">إرسال رابط الاستعادة</button>
+<button type="button" class="link-button" id="back-login">العودة للدخول</button>
 </div>
 
 <div id="update-view">
 <p>تعيين كلمة مرور جديدة</p>
-
-<input id="new-password" type="password"
-placeholder="كلمة المرور الجديدة" required>
-
-<button type="button" id="save-password">
-حفظ كلمة المرور
-</button>
+<input id="new-password" type="password" placeholder="كلمة المرور الجديدة">
+<button type="button" id="save-password">حفظ كلمة المرور</button>
 </div>
 
 <p id="premin-message"></p>
-
 </div>
 </div>
 
-<!-- لوحة الإدارة الأصلية -->
 <div id="dashboard-content">
 
 <header>
@@ -134,43 +107,20 @@ placeholder="كلمة المرور الجديدة" required>
 <section id="dashboard">
 <h2>لوحة التحكم</h2>
 <div class="stats">
-
-<div class="card">
-إجمالي العملاء
-<strong id="count">128</strong>
-</div>
-
-<div class="card">
-الرصيد بالدولار
-<strong>$24,850</strong>
-</div>
-
-<div class="card">
-المعاملات اليوم
-<strong>64</strong>
-</div>
-
-<div class="card">
-التطبيقات
-<strong>8</strong>
-</div>
-
+<div class="card">إجمالي العملاء<strong id="count">128</strong></div>
+<div class="card">الرصيد بالدولار<strong>$24,850</strong></div>
+<div class="card">المعاملات اليوم<strong>64</strong></div>
+<div class="card">التطبيقات<strong>8</strong></div>
 </div>
 </section>
 
 <section class="panel" id="clients">
 <h2>إدارة العملاء</h2>
 <button onclick="addClient()">+ إضافة عميل</button>
-
 <table>
 <thead>
-<tr>
-<th>الاسم</th>
-<th>البريد الإلكتروني</th>
-<th>الرصيد</th>
-</tr>
+<tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الرصيد</th></tr>
 </thead>
-
 <tbody id="rows">
 <tr><td>أحمد محمد</td><td>ahmad@example.com</td><td>$1,250</td></tr>
 <tr><td>محمد علي</td><td>mohammad@example.com</td><td>$850</td></tr>
@@ -199,23 +149,19 @@ placeholder="كلمة المرور الجديدة" required>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-// إعداد Supabase
-const PREMIN_URL =
-"https://hszskaayxbeozhggluuf.supabase.co";
+const PREMIN_URL="https://hszskaayxbeozhggluuf.supabase.co";
 
-const PREMIN_KEY =
-"sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V";
+const PREMIN_KEY="sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V";
 
-const preminDB = window.supabase.createClient(
-PREMIN_URL, PREMIN_KEY
-);
+const preminDB=window.supabase.createClient(PREMIN_URL,PREMIN_KEY);
 
-const loginScreen = document.getElementById("premin-login");
-const message = document.getElementById("premin-message");
+const loginScreen=document.getElementById("premin-login");
+const dashboard=document.getElementById("dashboard-content");
+const message=document.getElementById("premin-message");
 
-const loginView = document.getElementById("login-view");
-const resetView = document.getElementById("reset-view");
-const updateView = document.getElementById("update-view");
+const loginView=document.getElementById("login-view");
+const resetView=document.getElementById("reset-view");
+const updateView=document.getElementById("update-view");
 
 function showView(view){
 loginView.style.display="none";
@@ -224,72 +170,69 @@ updateView.style.display="none";
 message.textContent="";
 message.style.color="#ff7777";
 
-if(view==="login") loginView.style.display="block";
-if(view==="reset") resetView.style.display="block";
-if(view==="update") updateView.style.display="block";
+if(view==="login")loginView.style.display="block";
+if(view==="reset")resetView.style.display="block";
+if(view==="update")updateView.style.display="block";
 }
 
-// التحقق من صلاحية المدير
+function lockDashboard(){
+dashboard.style.display="none";
+loginScreen.style.display="flex";
+}
+
 async function checkPreminAdmin(session){
+lockDashboard();
+
 if(!session){
-loginScreen.style.display="flex";
-return;
-}
-
-const {data,error}=await preminDB
-.from("profiles")
-.select("role")
-.eq("id",session.user.id)
-.single();
-
-if(error || data?.role!=="super_admin"){
-await preminDB.auth.signOut();
-loginScreen.style.display="flex";
 showView("login");
-message.textContent="ليس لديك صلاحية الدخول";
 return;
 }
 
+message.textContent="جارٍ التحقق من صلاحية المدير...";
+
+const {data,error}=await preminDB.rpc("is_premin_admin");
+
+if(error || data!==true){
+await preminDB.auth.signOut();
+lockDashboard();
+showView("login");
+message.textContent="ليس لديك صلاحية دخول لوحة الإدارة";
+return;
+}
+
+dashboard.style.display="block";
 loginScreen.style.display="none";
 }
 
-// تسجيل الدخول
-document.getElementById("login-form")
-.addEventListener("submit",async function(e){
+document.getElementById("login-form").addEventListener("submit",async function(e){
 e.preventDefault();
 
 message.textContent="جارٍ التحقق...";
 
 const {data,error}=await preminDB.auth.signInWithPassword({
-email:document.getElementById("premin-email").value,
+email:document.getElementById("premin-email").value.trim(),
 password:document.getElementById("premin-password").value
 });
 
 if(error){
-message.textContent=error.message;
+message.textContent="خطأ في البريد أو كلمة المرور";
 return;
 }
 
 await checkPreminAdmin(data.session);
 });
 
-// فتح استعادة كلمة المرور
-document.getElementById("forgot-button")
-.addEventListener("click",function(){
+document.getElementById("forgot-button").addEventListener("click",function(){
 document.getElementById("reset-email").value=
 document.getElementById("premin-email").value;
 showView("reset");
 });
 
-// العودة للدخول
-document.getElementById("back-login")
-.addEventListener("click",function(){
+document.getElementById("back-login").addEventListener("click",function(){
 showView("login");
 });
 
-// إرسال رابط الاستعادة
-document.getElementById("send-reset")
-.addEventListener("click",async function(){
+document.getElementById("send-reset").addEventListener("click",async function(){
 
 const email=document.getElementById("reset-email").value.trim();
 
@@ -300,11 +243,9 @@ return;
 
 message.textContent="جارٍ إرسال الرابط...";
 
-const {error}=await preminDB.auth.resetPasswordForEmail(
-email,{
+const {error}=await preminDB.auth.resetPasswordForEmail(email,{
 redirectTo:window.location.origin+window.location.pathname
-}
-);
+});
 
 if(error){
 message.textContent=error.message;
@@ -315,9 +256,7 @@ message.style.color="#72d69a";
 message.textContent="تم إرسال رابط الاستعادة. افحص بريدك الإلكتروني.";
 });
 
-// حفظ كلمة المرور الجديدة
-document.getElementById("save-password")
-.addEventListener("click",async function(){
+document.getElementById("save-password").addEventListener("click",async function(){
 
 const password=document.getElementById("new-password").value;
 
@@ -328,9 +267,7 @@ return;
 
 message.textContent="جارٍ حفظ كلمة المرور...";
 
-const {error}=await preminDB.auth.updateUser({
-password:password
-});
+const {error}=await preminDB.auth.updateUser({password});
 
 if(error){
 message.textContent=error.message;
@@ -344,48 +281,39 @@ await preminDB.auth.signOut();
 showView("login");
 });
 
-// متابعة حدث استعادة كلمة المرور
 preminDB.auth.onAuthStateChange((event,session)=>{
 
 if(event==="PASSWORD_RECOVERY"){
-loginScreen.style.display="flex";
+lockDashboard();
 showView("update");
 }
 
 if(event==="SIGNED_OUT"){
-loginScreen.style.display="flex";
+lockDashboard();
 showView("login");
 }
-
 });
 
-// تسجيل الخروج
 async function logoutAdmin(){
 await preminDB.auth.signOut();
 }
 
-// اللغة
 let turkish=false;
 
 function toggleLang(){
 turkish=!turkish;
-
 document.documentElement.lang=turkish?"tr":"ar";
 document.documentElement.dir=turkish?"ltr":"rtl";
-
-document.getElementById("language").textContent=
-turkish?"العربية":"Türkçe";
+document.getElementById("language").textContent=turkish?"العربية":"Türkçe";
 
 document.querySelectorAll("[data-ar]").forEach(e=>{
 e.textContent=turkish?e.dataset.tr:e.dataset.ar;
 });
 }
 
-// إضافة عميل للعرض
 function addClient(){
 let name=prompt("اسم العميل");
 if(!name)return;
-
 let email=prompt("البريد الإلكتروني")||"—";
 let row=document.createElement("tr");
 
@@ -396,15 +324,23 @@ row.appendChild(td);
 });
 
 document.getElementById("rows").appendChild(row);
-
 document.getElementById("count").textContent=
 Number(document.getElementById("count").textContent)+1;
 }
 
-// فحص الجلسة عند فتح الموقع
-preminDB.auth.getSession().then(({data})=>{
-checkPreminAdmin(data.session);
-});
+(async function(){
+lockDashboard();
+
+const {data,error}=await preminDB.auth.getSession();
+
+if(error){
+showView("login");
+message.textContent="تعذر الاتصال بـ Supabase";
+return;
+}
+
+await checkPreminAdmin(data.session);
+})();
 </script>
 
 </body>
