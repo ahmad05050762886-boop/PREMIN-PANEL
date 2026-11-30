@@ -1,87 +1,106 @@
-
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PREMIN PANEL</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0c0d10;color:#f4f0e7;font-family:Arial}
-header{padding:25px;display:flex;justify-content:space-between;align-items:center}
-h1{color:#e5bd68}
-nav{background:#15171c;padding:18px;display:flex;gap:20px;flex-wrap:wrap}
-nav a{color:#e5bd68;text-decoration:none}
-main{padding:25px;max-width:1200px;margin:auto}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.card,.panel{background:#17191e;border:1px solid #333;border-radius:13px;padding:20px;margin-bottom:18px}
-.card strong{display:block;font-size:27px;color:#e5bd68;margin-top:12px}
-button{background:#d5ad5d;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}
-table{width:100%;text-align:right;border-collapse:collapse}
-td,th{padding:14px;border-bottom:1px solid #333}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}}
+#premin-login {
+  position:fixed; inset:0; z-index:99999;
+  background:#0c0d10; color:#f4f0e7;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px; font-family:Arial,sans-serif;
+}
+#premin-login .login-box {
+  width:100%; max-width:380px; padding:30px;
+  background:#17191e; border:1px solid #b89445;
+  border-radius:16px; text-align:center;
+}
+#premin-login h2 {color:#d6b15d}
+#premin-login input,#premin-login button {
+  width:100%; padding:13px; margin:9px 0;
+  border-radius:8px; font-size:15px;
+}
+#premin-login input {
+  background:#0c0d10; color:white;
+  border:1px solid #555;
+}
+#premin-login button {
+  background:#c49b45; color:#111;
+  border:0; font-weight:bold;
+}
+#premin-message {color:#ff7777;font-size:14px}
 </style>
-</head>
-<body>
-<header>
-<div><h1>PREMIN PANEL</h1><small>لوحة الإدارة الرئيسية</small></div>
-<button onclick="toggleLang()" id="language">Türkçe</button>
-</header>
-<nav>
-<a href="#dashboard" data-ar="الرئيسية" data-tr="Ana Sayfa">الرئيسية</a>
-<a href="#clients" data-ar="العملاء" data-tr="Müşteriler">العملاء</a>
-<a href="#wallet" data-ar="المحفظة" data-tr="Cüzdan">المحفظة</a>
-<a href="#transactions" data-ar="المعاملات" data-tr="İşlemler">المعاملات</a>
-<a href="#apps" data-ar="التطبيقات" data-tr="Uygulamalar">التطبيقات</a>
-</nav>
-<main>
-<section id="dashboard">
-<h2>لوحة التحكم</h2>
-<div class="stats">
-<div class="card">إجمالي العملاء<strong id="count">128</strong></div>
-<div class="card">الرصيد بالدولار<strong>$24,850</strong></div>
-<div class="card">المعاملات اليوم<strong>64</strong></div>
-<div class="card">التطبيقات<strong>8</strong></div>
+
+<div id="premin-login">
+  <div class="login-box">
+    <h2>PREMIN PANEL</h2>
+    <p>تسجيل دخول المدير</p>
+    <form id="premin-form">
+      <input id="premin-email" type="email"
+        placeholder="البريد الإلكتروني" required>
+      <input id="premin-password" type="password"
+        placeholder="كلمة المرور" required>
+      <button type="submit">تسجيل الدخول</button>
+    </form>
+    <p id="premin-message"></p>
+  </div>
 </div>
-</section>
-<section class="panel" id="clients">
-<h2>إدارة العملاء</h2>
-<button onclick="addClient()">+ إضافة عميل</button>
-<table>
-<thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الرصيد</th></tr></thead>
-<tbody id="rows">
-<tr><td>أحمد محمد</td><td>ahmad@example.com</td><td>$1,250</td></tr>
-<tr><td>محمد علي</td><td>mohammad@example.com</td><td>$850</td></tr>
-<tr><td>سارة حسن</td><td>sara@example.com</td><td>$2,100</td></tr>
-</tbody>
-</table>
-</section>
-<section class="panel" id="wallet"><h2>المحفظة</h2><p>USD / TRY</p></section>
-<section class="panel" id="transactions"><h2>المعاملات المالية</h2></section>
-<section class="panel" id="apps"><h2>تطبيقات الدردشة</h2><p>إدارة العملات والألماس</p></section>
-</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let turkish=false;
-function toggleLang(){
-turkish=!turkish;
-document.documentElement.lang=turkish?'tr':'ar';
-document.documentElement.dir=turkish?'ltr':'rtl';
-document.getElementById('language').textContent=turkish?'العربية':'Türkçe';
-document.querySelectorAll('[data-ar]').forEach(e=>e.textContent=turkish?e.dataset.tr:e.dataset.ar);
+const PREMIN_URL = "https://hszskaayxbeozhggluuf.supabase.co";
+const PREMIN_KEY = "const PREMIN_KEY = "sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V";
+
+const preminDB = window.supabase.createClient(
+  PREMIN_URL, PREMIN_KEY
+);
+
+const loginScreen = document.getElementById("premin-login");
+const loginMessage = document.getElementById("premin-message");
+
+async function checkPreminAdmin(session) {
+  if (!session) {
+    loginScreen.style.display = "flex";
+    return;
+  }
+
+  const { data, error } = await preminDB
+    .from("profiles")
+    .select("role")
+    .eq("id", session.user.id)
+    .single();
+
+  if (error || data?.role !== "super_admin") {
+    await preminDB.auth.signOut();
+    loginMessage.textContent = "ليس لديك صلاحية الدخول";
+    loginScreen.style.display = "flex";
+    return;
+  }
+
+  loginScreen.style.display = "none";
 }
-function addClient(){
-let name=prompt('اسم العميل');
-if(!name)return;
-let email=prompt('البريد الإلكتروني')||'—';
-let row=document.createElement('tr');
-[name,email,'$0'].forEach(v=>{
-let td=document.createElement('td');
-td.textContent=v;
-row.appendChild(td);
+
+document.getElementById("premin-form")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  loginMessage.textContent = "جارٍ التحقق...";
+
+  const { data, error } = await preminDB.auth.signInWithPassword({
+    email: document.getElementById("premin-email").value,
+    password: document.getElementById("premin-password").value
+  });
+
+  if (error) {
+    loginMessage.textContent = "البريد أو كلمة المرور غير صحيحة";
+    return;
+  }
+
+  await checkPreminAdmin(data.session);
 });
-document.getElementById('rows').appendChild(row);
-document.getElementById('count').textContent=Number(document.getElementById('count').textContent)+1;
-}
+
+preminDB.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    loginScreen.style.display = "flex";
+  }
+});
+
+preminDB.auth.getSession().then(({data}) => {
+  checkPreminAdmin(data.session);
+});
 </script>
-</body>
-</html>
