@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREMIN PANEL - العملاء</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0d10;color:#f4f0e7;font-family:Arial;padding:20px}
+.container{max-width:430px;margin:35px auto;background:#17191e;border:1px solid #b89445;border-radius:16px;padding:25px}
+h1,h2{color:#e5bd68;text-align:center}
+input{width:100%;padding:14px;margin:8px 0;background:#0c0d10;color:white;border:1px solid #555;border-radius:8px}
+button{width:100%;padding:13px;margin-top:10px;background:#d5ad5d;color:#111;border:0;border-radius:8px;font-weight:bold}
+.switch{background:transparent;color:#e5bd68}
+#dashboard{display:none}
+.balance{background:#0c0d10;padding:20px;border-radius:12px;text-align:center;margin-top:20px}
+.amount{font-size:30px;color:#e5bd68;font-weight:bold}
+#message{color:#ff8585;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>PREMIN PANEL</h1>
+
+<div id="auth">
+<h2 id="formTitle">تسجيل دخول العملاء</h2>
+<div id="nameBox" style="display:none">
+<input id="fullName" placeholder="الاسم الكامل">
+</div>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="submitBtn">تسجيل الدخول</button>
+<button class="switch" id="switchBtn">إنشاء حساب جديد</button>
+</div>
+
+<div id="dashboard">
+<h2>حسابي</h2>
+<p id="customerName"></p>
+<p id="customerEmail"></p>
+<div class="balance">
+<p>رصيدي بالدولار</p>
+<div class="amount" id="credit">$0.00</div>
+</div>
+<button id="logoutBtn">تسجيل الخروج</button>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script>
+const db = window.supabase.createClient(
+  "https://hszskaayxbeozhggluuf.supabase.co",
+  "sb_publishable_gcE2dVCGH6lpdT7qekcOiw__6Lv8g5V"
+);
+
+let isSignup = false;
+
+const message = document.getElementById("message");
+const authBox = document.getElementById("auth");
+const dashboard = document.getElementById("dashboard");
+
+document.getElementById("switchBtn").onclick = () => {
+  isSignup = !isSignup;
+  document.getElementById("nameBox").style.display = isSignup ? "block" : "none";
+  document.getElementById("formTitle").textContent =
+    isSignup ? "إنشاء حساب جديد" : "تسجيل دخول العملاء";
+  document.getElementById("submitBtn").textContent =
+    isSignup ? "إنشاء الحساب" : "تسجيل الدخول";
+  document.getElementById("switchBtn").textContent =
+    isSignup ? "لدي حساب بالفعل" : "إنشاء حساب جديد";
+  message.textContent = "";
+};
+
+document.getElementById("submitBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const fullName = document.getElementById("fullName").value.trim();
+
+  message.textContent = "يرجى الانتظار...";
+
+  if (!email || password.length < 6) {
+    message.textContent = "أدخل البريد وكلمة مرور من 6 أحرف على الأقل";
+    return;
+  }
+
+  if (isSignup) {
+    if (!fullName) {
+      message.textContent = "أدخل اسمك الكامل";
+      return;
+    }
+
+    const {data,error} = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    if (data.session) {
+      await showCustomer(data.session.user);
+    } else {
+      message.textContent = "تم إنشاء الحساب. افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.";
+    }
+  } else {
+    const {data,error} = await db.auth.signInWithPassword({email,password});
+    if (error) {
+      message.textContent = "البريد أو كلمة المرور غير صحيحة";
+      return;
+    }
+    await showCustomer(data.user);
+  }
+};
+
+async function showCustomer(user) {
+  authBox.style.display = "none";
+  dashboard.style.display = "block";
+  message.textContent = "جارٍ تحميل بيانات حسابك...";
+
+  const {data,error} = await db
+    .from("clients")
+    .select("full_name,email,credit")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    message.textContent = "تم تسجيل الدخول، لكن تعذر تحميل بيانات الحساب. تواصل مع المدير.";
+    return;
+  }
+
+  document.getElementById("customerName").textContent =
+    "الاسم: " + (data.full_name || "");
+  document.getElementById("customerEmail").textContent =
+    "البريد: " + (data.email || user.email);
+  document.getElementById("credit").textContent =
+    "$" + Number(data.credit || 0).toFixed(2);
+
+  message.textContent = "";
+}
+
+document.getElementById("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  dashboard.style.display = "none";
+  authBox.style.display = "block";
+  message.textContent = "تم تسجيل الخروج";
+};
+
+(async () => {
+  const {data} = await db.auth.getSession();
+  if (data.session) {
+    await showCustomer(data.session.user);
+  }
+})();
+</script>
+</body>
+</html>
